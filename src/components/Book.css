@@ -1,0 +1,178 @@
+/* ============================================================
+   Book — a spine that turns to show its cover. Pure CSS 3D.
+
+   Everything is driven by one number, --open (0 closed, 1 open):
+   state selectors only flip --open, and width / rotations / shift are
+   all computed from it, so they can never disagree.
+
+   Geometry: spine and cover hinge at x = --spine.
+     closed  spine 0°,    cover 90° (edge-on, behind)  width = spine
+     open    spine −75°,  cover 15°                    width = .26·spine + .97·cover
+   Turned −75°, the spine's visible strip is [.74·spine, spine], so the
+   body shifts left by .74·spine to start flush with the button.
+
+   Perspective is per book (perspective() on .book__body), not on the
+   shelf: each book is seen from its own centre, so books look the same
+   wherever they stand and a closed cover hides behind its own spine.
+   With a shared shelf perspective, closed covers far from the shelf's
+   centre showed as visible side faces.
+   Cross-book rules (hover, "one open at a time") live in Books.css.
+   ============================================================ */
+
+.book {
+  --open: 0;
+  /* Cover size follows the cover image's aspect ratio (see coverScale in
+     getBooks.ts); --cover-scale-* default to 1 = the reference 2:3 book. */
+  --cover: calc(var(--book-cover-w) * var(--cover-scale-w, 1));
+  --h: calc(var(--book-h) * var(--cover-scale-h, 1));
+
+  position: relative;
+  flex: none;
+  display: block;
+  width: calc(var(--spine) + var(--open) * (var(--cover) * .97 - var(--spine) * .74));
+  height: var(--h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+  transition: width var(--book-duration) var(--book-ease);
+}
+
+/* Open states owned by the book itself. Hover is added in Books.css. */
+.book[data-open],
+.book:focus-visible {
+  --open: 1;
+}
+
+.book:focus-visible {
+  outline: 2px solid var(--dark-gray);
+  outline-offset: 4px;
+}
+
+.book__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(1200px) translateX(calc(var(--spine) * -.74 * var(--open)));
+  transition: transform var(--book-duration) var(--book-ease);
+}
+
+/* ---------- Spine ---------- */
+.book__spine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--spine);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* Keep the gradient in sync with SPINE_TEXT_SHADE in src/lib/textOn.ts */
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, .15), transparent 30%, rgba(0, 0, 0, .25)),
+    var(--spine-bg, var(--book-fallback));
+  color: var(--spine-fg, var(--white));
+  transform-origin: right center;
+  transform: rotateY(calc(var(--open) * -75deg));
+  transition: transform var(--book-duration) var(--book-ease);
+}
+
+/* vertical-rl + 180° → reads bottom-to-top, title first, author after. */
+.book__spine-text {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  display: flex;
+  align-items: center;
+  gap: var(--space-16);
+  /* physical: in vertical-rl the inline axis (and flex main axis) is height */
+  max-height: calc(var(--h) - var(--space-24));
+  white-space: nowrap;
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+.book__spine-title,
+.book__spine-author {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The title wins: the author gives up its space first, and the title only
+   truncates if it can't fit on its own. */
+.book__spine-title {
+  font-size: 12px;
+  font-weight: var(--body-bold-font-weight);
+  flex-shrink: 0;
+  max-inline-size: 100%;
+}
+
+.book__spine-author {
+  font-size: 10px;
+  font-weight: var(--body-font-weight);
+  flex-shrink: 1;
+}
+
+/* ---------- Cover ---------- */
+.book__cover {
+  position: absolute;
+  top: 0;
+  left: var(--spine);
+  width: var(--cover);
+  height: 100%;
+  overflow: hidden;
+  background: var(--spine-bg, var(--book-fallback));
+  transform-origin: left center;
+  transform: rotateY(calc(90deg - var(--open) * 75deg));
+  transition: transform var(--book-duration) var(--book-ease);
+}
+
+.book__cover picture,
+.book__cover-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.book__cover-img {
+  max-width: none;
+  object-fit: cover; /* box already matches the image ratio; guards rounding */
+  user-select: none;
+}
+
+/* Hinge shadow. On a pseudo-element because an inset box-shadow on
+   .book__cover itself would be painted underneath the image. */
+.book__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 4px 0 6px rgba(0, 0, 0, .25);
+  pointer-events: none;
+}
+
+.book__cover-fallback {
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  padding: var(--space-16);
+  color: var(--spine-fg, var(--white));
+  font-size: var(--body-font-size);
+  line-height: 1.2;
+  text-transform: lowercase;
+}
+
+/* ---------- Reduced motion: same states, no movement ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .book,
+  .book__body,
+  .book__spine,
+  .book__cover {
+    transition: none;
+  }
+}

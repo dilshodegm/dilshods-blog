@@ -63,6 +63,13 @@
   --about-footer-gap: 253px;    /* gap: off screen bottom → footer top (Figma: ~1327-1074=253) */
   --space-32: 32px;             /* footer social link gap */
 
+  /* ---------- Books shelf (/books) ---------- */
+  --book-h: 260px;                              /* height of a 2:3 book; others scale to their cover */
+  --book-cover-w: calc(var(--book-h) * 2 / 3);  /* reference 2:3 cover */
+  --book-fallback: var(--dark-gray);            /* spine colour when none resolved; mirrored in getBooks.ts */
+  --book-ease: cubic-bezier(.25, .8, .25, 1);
+  --book-duration: 450ms;
+
   /* ---------- Radii ---------- */
   --radius-none: 0;        /* design uses no rounding */
 
@@ -72,4 +79,11 @@
      These tokens are the single documented source of truth. */
   --bp-tablet: 1024px;
   --bp-mobile: 600px;
+}
+
+/* Mobile — mirrors --bp-mobile */
+@media (max-width: 600px) {
+  :root {
+    --book-h: 200px;
+  }
 }

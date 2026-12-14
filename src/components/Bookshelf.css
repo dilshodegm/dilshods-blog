@@ -1,0 +1,68 @@
+/* One shelf: section heading (same type as About's "off screen") and a
+   horizontally scrollable row of books. */
+
+.bookshelf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-24);
+}
+
+.bookshelf__title {
+  margin: 0;
+  font-size: var(--h1-font-size);
+  font-weight: var(--h1-font-weight);
+  line-height: var(--h1-line-height);
+  letter-spacing: var(--h1-letter-spacing);
+  text-transform: lowercase;
+  color: var(--black);
+}
+
+/* overflow-x also clips vertically, so the padding leaves room for the
+   focus ring (outline-offset 4px + 2px). Books only recede (z ≤ 0), so
+   nothing grows past its own height. */
+.bookshelf__scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--space-8);
+  padding: var(--space-8);
+  margin: calc(var(--space-8) * -1);
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+.bookshelf__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  width: max-content;
+  min-width: 100%;
+}
+
+.bookshelf__item {
+  flex: none;
+  display: flex;
+  scroll-snap-align: start;
+}
+
+.bookshelf__empty {
+  margin: 0;
+  font-size: var(--body-font-size);
+  text-transform: lowercase;
+}
+
+/* Touch: no scrollbar chrome, native momentum scroll is enough. */
+@media (hover: none) {
+  .bookshelf__scroller {
+    scrollbar-width: none;
+    scrollbar-gutter: auto;
+  }
+
+  .bookshelf__scroller::-webkit-scrollbar {
+    display: none;
+  }
+}

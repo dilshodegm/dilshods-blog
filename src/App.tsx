@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Preloader from './components/Preloader'
 import About from './pages/About'
 import Bookmarks from './pages/Bookmarks'
+import Books from './pages/Books'
 import ComingSoon from './pages/ComingSoon'
 import Home from './pages/Home'
 
@@ -19,6 +20,7 @@ function App() {
         <Route path="/" element={<Home startTyping={revealed} />} />
         <Route path="/about" element={<About />} />
         <Route path="/bookmarks" element={<Bookmarks />} />
+        <Route path="/books" element={<Books />} />
         <Route path="*" element={<ComingSoon />} />
       </Routes>
     </BrowserRouter>

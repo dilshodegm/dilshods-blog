@@ -1,0 +1,116 @@
+/* Books page — two shelves.
+   Shell, header and nav styles come from styles/layout.css; the shelf and
+   book styles live with their components. This file only holds what spans
+   both shelves: the hover policy and "one open book at a time". */
+
+.books-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.books {
+  margin-top: 102px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-80);
+}
+
+/* ---- Hover policy ----
+   Hover opens a book only on hover-capable devices, and only while the
+   mouse is the active input (data-input, set in Books.tsx). The pointer
+   wins: while any book is hovered, every other book closes, including a
+   keyboard-focused or tap-pinned one, so only one is ever open. */
+@media (hover: hover) {
+  .books[data-input="pointer"] .book:hover {
+    --open: 1;
+  }
+
+  .books[data-input="pointer"]:has(.book:hover) .book:not(:hover) {
+    --open: 0;
+  }
+}
+
+/* ---- Footer (same as other pages) ---- */
+.books-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-24);
+  padding-top: 64px;
+  padding-bottom: var(--space-45);
+}
+
+.books-footer__email {
+  font-size: var(--body-font-size);
+  font-weight: var(--body-font-weight);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
+  text-transform: lowercase;
+  color: var(--dark-gray);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+
+.books-footer__social {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: var(--space-32);
+}
+
+.books-footer__link {
+  font-size: var(--body-font-size);
+  font-weight: var(--body-font-weight);
+  line-height: var(--body-line-height);
+  letter-spacing: var(--body-letter-spacing);
+  text-transform: lowercase;
+  color: var(--dark-gray);
+  text-decoration: none;
+}
+
+.books-footer__email:focus-visible,
+.books-footer__link:focus-visible {
+  outline: 2px solid var(--dark-gray);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .books-footer__link:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+}
+
+/* ============================================================
+   Responsive — breakpoints mirror --bp-tablet / --bp-mobile
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .books {
+    margin-top: var(--space-80);
+  }
+}
+
+@media (max-width: 600px) {
+  .books {
+    margin-top: var(--space-45);
+    gap: var(--space-45);
+  }
+
+  .books-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-24);
+    padding-top: var(--space-45);
+  }
+
+  .books-footer__social {
+    flex-wrap: wrap;
+    gap: var(--space-16);
+  }
+}
